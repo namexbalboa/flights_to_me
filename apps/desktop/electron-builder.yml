@@ -1,0 +1,13 @@
+appId: com.flights-to-me.desktop
+productName: Flights To Me
+directories:
+  output: dist-installer
+win:
+  target: nsis
+nsis:
+  oneClick: true
+  perMachine: false
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json

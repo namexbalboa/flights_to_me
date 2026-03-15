@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-electron/
+dist-installer/
+.env
+.sessions/
+actions/
+study/
+test-results/
+coverage/
+*.exe
+*.log

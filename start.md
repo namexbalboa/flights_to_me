@@ -1,0 +1,24 @@
+Esta será uma aplicação hibrida (front com electron junto com node v24)
+
+o banco local está em 192.168.0.8 e se chama flights, usuario: svelten, senha: svelten.
+
+Terá a aplicação visual, onde sera possivel cadastrar o destino de interesse para buscar uma passagem aerea, indicando dias da semana e janela de hora, exemplo:
+Ida: Entre Sexta 18:00 até Sabado 09:00
+Volta Entre Domingo 18:00 até Segunda 10:00
+
+Para isto faremos um CRUD na aplicação electron que será feito um instalador para rodar na minha maquina (essa que to desenvolvendo) e comunicando com a API no meu servidor que estara na mesma maquina que o banco (ubuntu server).
+
+A interface do front não tem autenticação, nem usuario ou controles assim, já abre mostrando cards com o resumo do que estamos buscando e o menor preço que encontramos por enquanto e uma opção de criar novo alerta.
+
+Na criação deverá ter um layout especifico pra desktop usando tailwind e shadcn, o padrão de cores prefiro que seja predominante escuro, assim como o VSCODE que combina tela escura com letras brancas e use o mesmo tom de azul para destaques. Toda vez que mostrar valores pinte de verde claro.
+
+Na criação desse alerta coloque um layout semelhante a forma como o outlook cria uma reunião recorrente, onde selecionarei os dias depois a janela de horario.
+
+Vamos precisar no back fazer toda a modelagem do banco, faça tabela de seed com aeroportos nacionais e outra com internacionais badalados (baratos e legais).
+
+Na interface faça com que eu consiga buscar pela sigla do aeroporto também.
+
+Use Nest.js e typeORM (do proprio) para gerenciar as migrations e tudo mais.
+
+Stack Tecnológica para não ser barrado nas buscas:
+O objetivo aqui é autonomia total e baixo custo de infraestrutura.Runtime: Node.js (modo LTS).Engine de Scraping: Playwright (pela robustez em contextos de navegação modernos).Evasão: playwright-extra + stealth-plugin.Agendamento: node-cron. Estratégia de Evasão (Anti-Bot)Como você estará acessando gigantes como Skyscanner e Google, o "modo furtivo" é obrigatório.Impressão Digital (Fingerprinting): Não use apenas um User-Agent estático. Utilize o plugin de stealth para camuflar propriedades de hardware, WebGL e o navigator.webdriver.IP Residencial: Você tem a vantagem de usar seu IP de casa, que é menos visado que IPs de nuvem (AWS/Azure). Para manter isso, não ultrapasse 2 buscas completas por hora.Persistência de Sessão: Salve o storageState (cookies e local storage) após o primeiro login ou busca bem-sucedida. Isso faz com que você pareça um usuário recorrente.Interação Humana Simulada:Use page.waitForTimeout com valores aleatórios entre cliques.Implemente um "scroll" suave antes de ler os dados para ativar gatilhos de carregamento de agências.3. Matriz de Busca e Lógica de DatasO script deve ser inteligente o suficiente para não precisar de input manual.Algoritmo de Datas (Regras de Negócio):Busca Semanal: O script calcula as sextas-feiras e domingos para os próximos 2 meses.Filtro de Aeroportos: * Origem: XAP | Destino: [GRU, CGH, VCP]Origem: [GRU, CGH, VCP] | Destino: XAPJanelas de Horário Permitidas:TrechoJanela de AceitaçãoIda (XAP-SP)Sexta após 18:00 OU Sábado até 09:00Volta (SP-XAP)Domingo após 18:00 OU Segunda até 09:004. Implementação por Alvo (Target)Alvo A: Google Flights (Foco em Velocidade)O Google Flights é excelente para extrair preços de companhias aéreas de forma rápida.Técnica: Manipulação de URL direta. O Google Flights permite passar origem, destino e data na URL, evitando cliques nos inputs de busca.Filtro: Extrair o preço "A partir de" e validar se a agência listada é de confiança.Alvo B: Skyscanner (Foco em Agências de Milhas)É aqui que você encontrará as tarifas da MaxMilhas, 123Milhas e outras.Técnica: Aguardar o seletor de "Todos os resultados" e filtrar pela lista de agentes (agent_name).Captcha: Integrar o seu resolutor de CAPTCHA no evento de bloqueio da Akamai/Cloudflare.5. Fluxo de Execução do Script (O Ciclo de Vida)Start: O Cron acorda o processo index.js.Preparação: O script gera o array de datas e as URLs de busca para os 3 aeroportos de SP.Navegação: O Playwright abre o browser (Headless: true no servidor, ou false para debug).Scraping: * Acessa a URL.Extrai: Preço, Companhia, Horário de Saída, Agência Vendedora e Link.Filtragem de Dados:Preço < R$ 500?Está na janela de horário (Sex/Sab ou Dom/Seg)?A agência é confiável?Deduplicação: Compara com o db.json. Se o preço for novo ou menor que o anterior, segue para o próximo passo.Alerta: Envia mensagem formatada para o seu Telegram.Shutdown: Fecha o browser e encerra o processo para liberar memória.

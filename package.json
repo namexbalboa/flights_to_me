@@ -1,0 +1,12 @@
+{
+  "name": "flights-to-me",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "api": "yarn workspace @flights/api",
+    "desktop": "yarn workspace @flights/desktop"
+  }
+}
